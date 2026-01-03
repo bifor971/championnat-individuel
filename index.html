@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Championnat Individuel - Swé Football</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .trophy {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 25px;
+            margin-top: 15px;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .back-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            background: rgba(255, 255, 255, 0.9);
+            color: #667eea;
+            border: none;
+            padding: 15px 30px;
+            cursor: pointer;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            background: white;
+            transform: translateY(-2px);
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .content {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            min-height: 600px;
+        }
+
+        .content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        iframe {
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .rules {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .rules h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .rules ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .rules li {
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+
+        .calendar-event {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .calendar-event:hover {
+            transform: translateX(5px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .event-name {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .event-date {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab {
+                width: 100%;
+            }
+
+            .content {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="trophy">🏆</div>
+            <h1>Championnat Individuel</h1>
+            <p>Swé Football - Saison 2026</p>
+            <a href="https://swéfootball.my.canva.site/" class="back-btn">← Retour au site</a>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('saisie')">📝 Saisir un résultat</button>
+            <button class="tab" onclick="showTab('classement')">🏆 Classement</button>
+            <button class="tab" onclick="showTab('stats')">📊 Statistiques</button>
+            <button class="tab" onclick="showTab('calendrier')">📅 Calendrier</button>
+            <button class="tab" onclick="showTab('regles')">📋 Règlement</button>
+        </div>
+
+        <div id="saisie" class="content active">
+            <h2 style="color: #667eea; margin-bottom: 20px;">Saisir votre résultat</h2>
+            <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSf-6I2IFsK_-JF6MgSzG0IbGIDLrqaO74Hg1SZOg-EZvb7AVg/viewform?embedded=true" height="1200">Chargement…</iframe>
+        </div>
+
+        <div id="classement" class="content">
+            <h2 style="color: #667eea; margin-bottom: 20px;">Classement en temps réel</h2>
+            <iframe src="https://docs.google.com/spreadsheets/d/e/2PACX-1vReNO10m4bkkogFf7nZWS2PsiTLK3Fr_XKpeVdS1IgKR-qdqTTtLlBu4P0SFjTg9WMQDPAM-pnDy-mQ/pubhtml?gid=1030202273&single=true&widget=true&headers=false" height="800"></iframe>
+        </div>
+
+        <div id="stats" class="content">
+            <h2 style="color: #667eea; margin-bottom: 20px;">Statistiques du championnat</h2>
+            <div class="loading" id="statsLoading">Chargement des statistiques...</div>
+            <div id="statsContent" style="display: none;">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">🥇 Meilleur Joueur</div>
+                        <div class="stat-value" id="bestPlayer">-</div>
+                        <div class="stat-label"><span id="bestPlayerPoints">0</span> points</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">⚽ Total Buts</div>
+                        <div class="stat-value" id="totalButs">0</div>
+                        <div class="stat-label">Tous joueurs confondus</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">🎯 Total Passes Dé</div>
+                        <div class="stat-value" id="totalPasses">0</div>
+                        <div class="stat-label">Tous joueurs confondus</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">🎮 Total Matchs</div>
+                        <div class="stat-value" id="totalMatchs">0</div>
+                        <div class="stat-label">Matchs joués</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="calendrier" class="content">
+            <h2 style="color: #667eea; margin-bottom: 20px;">Calendrier des événements</h2>
+            <div class="loading" id="calendarLoading">Chargement du calendrier...</div>
+            <div id="calendarContent"></div>
+        </div>
+
+        <div id="regles" class="content">
+            <h2 style="color: #667eea; margin-bottom: 20px;">Règlement du championnat</h2>
+            
+            <div class="rules">
+                <h3>📊 Barème de points</h3>
+                <ul>
+                    <li><strong>Victoire :</strong> 4 points</li>
+                    <li><strong>Match Nul :</strong> 2 points</li>
+                    <li><strong>Défaite :</strong> 1 point</li>
+                    <li><strong>But marqué :</strong> +1 point</li>
+                    <li><strong>Passe décisive :</strong> +1 point</li>
+                </ul>
+            </div>
+
+            <div class="rules">
+                <h3>🏆 Classement</h3>
+                <ul>
+                    <li>Le classement est mis à jour automatiquement après chaque saisie</li>
+                    <li>Le joueur avec le plus de points est classé premier</li>
+                    <li>La colonne "Forme" affiche les 3 derniers résultats (🟢 Victoire, 🟡 Nul, 🔴 Défaite)</li>
+                </ul>
+            </div>
+
+            <div class="rules">
+                <h3>📝 Comment participer</h3>
+                <ul>
+                    <li>Remplissez le formulaire après chaque match</li>
+                    <li>Sélectionnez l'événement correspondant</li>
+                    <li>Indiquez votre résultat, vos buts et passes décisives</li>
+                    <li>Le classement se met à jour instantanément</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            const contents = document.querySelectorAll('.content');
+            const tabs = document.querySelectorAll('.tab');
+            
+            contents.forEach(content => content.classList.remove('active'));
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'stats') {
+                loadStats();
+            } else if (tabName === 'calendrier') {
+                loadCalendar();
+            }
+        }
+
+        async function loadStats() {
+            const SHEET_ID = '1DK-n6YZeYFVfFWuc4CI5yeFiQhYK3QIGl2pgdqGki2M';
+            const CLASSEMENT_RANGE = 'Classement!A2:G50';
+            const REPONSES_RANGE = 'Reponses!A2:F1000';
+            
+            try {
+                const classementUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&range=${CLASSEMENT_RANGE}`;
+                const reponsesUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&range=${REPONSES_RANGE}`;
+                
+                const classementResponse = await fetch(classementUrl);
+                const classementText = await classementResponse.text();
+                const classementJson = JSON.parse(classementText.substring(47, classementText.length - 2));
+                
+                const reponsesResponse = await fetch(reponsesUrl);
+                const reponsesText = await reponsesResponse.text();
+                const reponsesJson = JSON.parse(reponsesText.substring(47, reponsesText.length - 2));
+                
+                let bestPlayer = '-';
+                let bestPlayerPoints = 0;
+                
+                if (classementJson.table.rows.length > 0) {
+                    const firstRow = classementJson.table.rows[0];
+                    bestPlayer = firstRow.c[1]?.v || '-';
+                    bestPlayerPoints = firstRow.c[2]?.v || 0;
+                }
+                
+                let totalButs = 0;
+                let totalPasses = 0;
+                let totalMatchs = reponsesJson.table.rows.length;
+                
+                reponsesJson.table.rows.forEach(row => {
+                    const buts = parseFloat(row.c[4]?.v || 0);
+                    const passes = parseFloat(row.c[5]?.v || 0);
+                    totalButs += buts;
+                    totalPasses += passes;
+                });
+                
+                document.getElementById('bestPlayer').textContent = bestPlayer;
+                document.getElementById('bestPlayerPoints').textContent = bestPlayerPoints;
+                document.getElementById('totalButs').textContent = totalButs;
+                document.getElementById('totalPasses').textContent = totalPasses;
+                document.getElementById('totalMatchs').textContent = totalMatchs;
+                
+                document.getElementById('statsLoading').style.display = 'none';
+                document.getElementById('statsContent').style.display = 'block';
+            } catch (error) {
+                console.error('Erreur chargement stats:', error);
+                document.getElementById('statsLoading').textContent = 'Erreur de chargement des statistiques';
+            }
+        }
+
+        async function loadCalendar() {
+            const SHEET_ID = '1DK-n6YZeYFVfFWuc4CI5yeFiQhYK3QIGl2pgdqGki2M';
+            const EVENTS_RANGE = 'Evenements!A2:B50';
+            
+            try {
+                const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&range=${EVENTS_RANGE}`;
+                const response = await fetch(url);
+                const text = await response.text();
+                const json = JSON.parse(text.substring(47, text.length - 2));
+                
+                const calendarContent = document.getElementById('calendarContent');
+                calendarContent.innerHTML = '';
+                
+                json.table.rows.forEach(row => {
+                    const eventName = row.c[0]?.v;
+                    const eventDate = row.c[1]?.f;
+                    
+                    if (eventName && eventDate) {
+                        const eventDiv = document.createElement('div');
+                        eventDiv.className = 'calendar-event';
+                        eventDiv.innerHTML = `
+                            <span class="event-name">${eventName}</span>
+                            <span class="event-date">📅 ${eventDate}</span>
+                        `;
+                        calendarContent.appendChild(eventDiv);
+                    }
+                });
+                
+                document.getElementById('calendarLoading').style.display = 'none';
+            } catch (error) {
+                console.error('Erreur chargement calendrier:', error);
+                document.getElementById('calendarLoading').textContent = 'Erreur de chargement du calendrier';
+            }
+        }
+    </script>
+</body>
+  </html>

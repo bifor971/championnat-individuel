@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classement - Championnat Individuel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: fadeIn 0.8s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            letter-spacing: 2px;
+        }
+
+        .trophy {
+            font-size: 4em;
+            margin-bottom: 15px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .subtitle {
+            font-size: 1.3em;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .classement-wrapper {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+            animation: slideUp 0.8s;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header-bar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header-bar h2 {
+            color: white;
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .header-info {
+            color: rgba(255,255,255,0.9);
+            font-size: 1em;
+            margin-top: 10px;
+        }
+
+        .medals-legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .medal-item {
+            color: white;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .iframe-container {
+            width: 100%;
+            height: 700px;
+            background: white;
+            position: relative;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        .footer-bar {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 25px;
+            text-align: center;
+            border-top: 4px solid #667eea;
+        }
+
+        .footer-content {
+            color: #666;
+            font-size: 1.05em;
+            line-height: 1.8;
+        }
+
+        .update-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 10px 0;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .scoring-info {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin: 20px;
+            border-radius: 10px;
+            color: #856404;
+        }
+
+        .scoring-info h3 {
+            margin-bottom: 15px;
+            color: #856404;
+            font-size: 1.3em;
+        }
+
+        .scoring-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .scoring-item {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .podium-visual {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 10px;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+
+        .podium-place {
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .podium-place:hover {
+            transform: translateY(-10px);
+        }
+
+        .podium-block {
+            border-radius: 10px 10px 0 0;
+            padding: 20px;
+            font-weight: bold;
+            color: white;
+            min-width: 120px;
+        }
+
+        .place-1 .podium-block {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            height: 140px;
+        }
+
+        .place-2 .podium-block {
+            background: linear-gradient(135deg, #C0C0C0 0%, #A8A8A8 100%);
+            height: 110px;
+        }
+
+        .place-3 .podium-block {
+            background: linear-gradient(135deg, #CD7F32 0%, #B8722C 100%);
+            height: 90px;
+        }
+
+        .podium-medal {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .podium-rank {
+            font-size: 1.5em;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .trophy {
+                font-size: 3em;
+            }
+
+            .iframe-container {
+                height: 600px;
+            }
+
+            .medals-legend {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .scoring-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .podium-visual {
+                flex-direction: column-reverse;
+                align-items: center;
+            }
+
+            .podium-block {
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="trophy">🏆</div>
+            <h1>CLASSEMENT GÉNÉRAL</h1>
+            <p class="subtitle">Championnat Individuel - Swé Football 2026</p>
+        </header>
+
+        <div class="classement-wrapper">
+            <div class="header-bar">
+                <h2>⚡ Tableau en Temps Réel ⚡</h2>
+                <div class="medals-legend">
+                    <div class="medal-item">🥇 1ère Place</div>
+                    <div class="medal-item">🥈 2ème Place</div>
+                    <div class="medal-item">🥉 3ème Place</div>
+                </div>
+                <div class="medals-legend" style="margin-top: 10px;">
+                    <div class="medal-item">🟢 Victoire</div>
+                    <div class="medal-item">🟡 Nul</div>
+                    <div class="medal-item">🔴 Défaite</div>
+                </div>
+            </div>
+
+            <div class="podium-visual">
+                <div class="podium-place place-2">
+                    <div class="podium-medal">🥈</div>
+                    <div class="podium-block">
+                        <div class="podium-rank">2ème</div>
+                    </div>
+                </div>
+                <div class="podium-place place-1">
+                    <div class="podium-medal">🥇</div>
+                    <div class="podium-block">
+                        <div class="podium-rank">1er</div>
+                    </div>
+                </div>
+                <div class="podium-place place-3">
+                    <div class="podium-medal">🥉</div>
+                    <div class="podium-block">
+                        <div class="podium-rank">3ème</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="iframe-container">
+                <iframe src="https://docs.google.com/spreadsheets/d/e/2PACX-1vReNO10m4bkkogFf7nZWS2PsiTLK3Fr_XKpeVdS1IgKR-qdqTTtLlBu4P0SFjTg9WMQDPAM-pnDy-mQ/pubhtml?gid=1030202273&single=true&widget=true&headers=false"></iframe>
+            </div>
+
+            <div class="scoring-info">
+                <h3>📊 Barème de Points</h3>
+                <div class="scoring-grid">
+                    <div class="scoring-item">
+                        🏆 Victoire = <strong>4 pts</strong>
+                    </div>
+                    <div class="scoring-item">
+                        🤝 Nul = <strong>2 pts</strong>
+                    </div>
+                    <div class="scoring-item">
+                        😔 Défaite = <strong>1 pt</strong>
+                    </div>
+                    <div class="scoring-item">
+                        ⚽ But = <strong>+1 pt</strong>
+                    </div>
+                    <div class="scoring-item">
+                        🎯 Passe Dé = <strong>+1 pt</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bar">
+                <div class="footer-content">
+                    <div class="update-badge">🔄 Mise à jour en temps réel</div>
+                    <p style="margin-top: 15px;">
+                        Le classement se met à jour automatiquement après chaque saisie de résultat
+                    </p>
+                    <p style="margin-top: 10px; font-size: 0.95em; opacity: 0.8;">
+                        Championnat Individuel • Saison 2026 • Swé Football
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Animation au chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page classement chargée avec succès !');
+        });
+
+        // Rafraîchir l'iframe toutes les 30 secondes pour avoir les dernières données
+        setInterval(function() {
+            const iframe = document.querySelector('iframe');
+            iframe.src = iframe.src;
+        }, 30000);
+    </script>
+</body>
+</html>
